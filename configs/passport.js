@@ -1,7 +1,10 @@
 const passport = require("passport");
 const LocalStrategy = require("passport-local").Strategy;
-const bcrypt = require("bcrypt");
-const { findUserByEmail, findUserById } = require("../queries/userQueries");
+const bcrypt = require("bcryptjs");
+const {
+  findUserByEmail,
+  findUserById,
+} = require("../prisma/queries/userQueries.js");
 
 passport.use(
   new LocalStrategy(

@@ -2,16 +2,25 @@ require("dotenv").config();
 const express = require("express");
 const session = require("express-session");
 const passport = require("./configs/passport.js");
+const authRouter = require("./routers/authRouter.js");
+const { PrismaSessionStore } = require("@quixo3/prisma-session-store");
+const prisma = require("./prisma/prisma.js");
 
 const app = express();
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use(
   session({
-    secret: "change-this-to-a-long-random-string",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
+    store: new PrismaSessionStore(prisma, {
+      checkPeriod: 2 * 60 * 1000,
+      dbRecordIdIsSessionId: true,
+      dbRecordIdFunction: undefined,
+    }),
     cookie: {
       httpOnly: true,
       secure: false, // set to true in production (HTTPS only)
@@ -23,9 +32,8 @@ app.use(
 
 app.use(passport.initialize());
 app.use(passport.session());
-app.get("/", (req, res) => {
-  res.send("hello world");
-});
+
+app.use("/api", authRouter);
 
 const PORT = process.env.PORT || 3000;
 

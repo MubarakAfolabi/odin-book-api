@@ -11,7 +11,7 @@ async function findUserById(id) {
   });
 }
 
-async function createUser({ username, email, password }) {
+async function createUser(username, email, password) {
   return prisma.user.create({
     data: { username, email, password },
     select: { id: true, username: true, email: true },

@@ -1,5 +1,6 @@
-const passport = require("../configs/passport.js");
+const isAuthenticated = (req, res, next) => {
+  if (req.isAuthenticated()) return next();
+  return res.status(401).json({ success: false, message: "Not authenticated" });
+};
 
-const auth = passport.authenticate("jwt", { session: false });
-
-module.exports = auth;
+module.exports = isAuthenticated;

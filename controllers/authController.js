@@ -5,6 +5,7 @@ const {
   createUser,
 } = require("../prisma/queries/userQueries.js");
 const bcrypt = require("bcryptjs");
+const passport = require("../configs/passport.js");
 
 const registerUser = [
   registerRules,
@@ -40,4 +41,46 @@ const registerUser = [
   },
 ];
 
-module.exports = { registerUser };
+const loginUser = (req, res, next) => {
+  passport.authenticate("local", (err, user, info) => {
+    if (err) return next(err);
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: info?.message || "Invalid email or password",
+      });
+    }
+
+    req.login(user, (err) => {
+      if (err) return next(err);
+
+      return res.json({
+        success: true,
+        message: "Logged in",
+        user: { id: user.id, email: user.email },
+      });
+    });
+  })(req, res, next);
+};
+
+const getMe = (req, res) => {
+  return res.json({
+    success: true,
+    user: { id: req.user.id, email: req.user.email },
+  });
+};
+
+const logoutUser = (req, res, next) => {
+  req.logout((err) => {
+    if (err) return next(err);
+
+    req.session.destroy((err) => {
+      if (err) return next(err);
+      res.clearCookie("connect.sid");
+      return res.json({ success: true, message: "Logged out" });
+    });
+  });
+};
+
+module.exports = { registerUser, loginUser, getMe, logoutUser };

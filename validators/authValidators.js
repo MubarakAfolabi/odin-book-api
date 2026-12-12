@@ -1,10 +1,18 @@
 const { body, validationResult } = require("express-validator");
 
 const registerRules = [
-  body("username")
+  body("firstname")
     .trim()
     .isLength({ min: 3, max: 30 })
-    .withMessage("Username must be 3-30 characters"),
+    .withMessage("Firstname must be 3-30 characters"),
+  body("lastname")
+    .trim()
+    .isLength({ min: 3, max: 30 })
+    .withMessage("lastname must be 3-30 characters"),
+  body("username")
+    .trim()
+    .isLength({ min: 3, max: 20 })
+    .withMessage("Username must be 3-10 characters"),
   body("email")
     .trim()
     .toLowerCase()

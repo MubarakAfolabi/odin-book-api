@@ -5,9 +5,15 @@ const passport = require("./configs/passport.js");
 const authRouter = require("./routers/authRouter.js");
 const { PrismaSessionStore } = require("@quixo3/prisma-session-store");
 const prisma = require("./prisma/prisma.js");
-
+const cors = require("cors");
 const app = express();
 
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    credentials: true,
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

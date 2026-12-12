@@ -13,12 +13,90 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum ReactionType {
+  LOVE
+  FIRE
+  LAUGH
+}
+
+enum FollowStatus {
+  PENDING
+  ACCEPTED
+}
+
 model User {
-  id        Int      @id @default(autoincrement())
-  username  String
+  id        String   @id @default(cuid())
+  firstname String
+  lastname  String
+  username  String   @unique
   email     String   @unique
   password  String
+  bio       String   @default("")
+  color     String   @default("pink")
+  accent    String   @default("#A78BFA")
   createdAt DateTime @default(now())
+
+  posts     Post[]
+  comments  Comment[]
+  reactions Reaction[]
+  bookmarks Bookmark[]
+  following Follow[]   @relation("Follower")
+  followers Follow[]   @relation("Following")
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  content   String
+  image     String?
+  createdAt DateTime @default(now())
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  comments  Comment[]
+  reactions Reaction[]
+  bookmarks Bookmark[]
+
+  @@index([authorId, createdAt])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+}
+
+model Reaction {
+  userId String
+  postId String
+  type   ReactionType
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post   Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId]) // one reaction per user per post
+}
+
+model Bookmark {
+  userId String
+  postId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  status      FollowStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  follower    User         @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User         @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
 }
 
 model Session {

@@ -7,14 +7,26 @@ async function findUserByEmail(email) {
 async function findUserById(id) {
   return prisma.user.findUnique({
     where: { id },
-    select: { id: true, username: true, email: true },
+    select: {
+      id: true,
+      firstname: true,
+      lastname: true,
+      username: true,
+      email: true,
+    },
   });
 }
 
-async function createUser(username, email, password) {
+async function createUser(firstname, lastname, username, email, password) {
   return prisma.user.create({
-    data: { username, email, password },
-    select: { id: true, username: true, email: true },
+    data: { firstname, lastname, username, email, password },
+    select: {
+      id: true,
+      firstname: true,
+      lastname: true,
+      username: true,
+      email: true,
+    },
   });
 }
 

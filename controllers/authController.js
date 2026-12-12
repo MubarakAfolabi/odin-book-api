@@ -20,7 +20,8 @@ const registerUser = [
           .json({ success: false, message: firstError[0].msg });
       }
 
-      const { username, email, password } = matchedData(req);
+      const { firstname, lastname, username, email, password } =
+        matchedData(req);
 
       const existingUser = await findUserByEmail(email);
 
@@ -31,7 +32,7 @@ const registerUser = [
       }
 
       const hashedPassword = await bcrypt.hash(password, 10);
-      await createUser(username, email, hashedPassword);
+      await createUser(firstname, lastname, username, email, hashedPassword);
       return res
         .status(200)
         .json({ success: true, message: "User created successfully" });
@@ -58,7 +59,13 @@ const loginUser = (req, res, next) => {
       return res.json({
         success: true,
         message: "Logged in",
-        user: { id: user.id, email: user.email },
+        user: {
+          id: user.id,
+          firstname: user.firstname,
+          lastname: user.lastname,
+          username: user.username,
+          email: user.email,
+        },
       });
     });
   })(req, res, next);
@@ -67,7 +74,13 @@ const loginUser = (req, res, next) => {
 const getMe = (req, res) => {
   return res.json({
     success: true,
-    user: { id: req.user.id, email: req.user.email },
+    user: {
+      id: req.user.id,
+      firstname: req.user.firstname,
+      lastname: req.user.lastname,
+      username: req.user.username,
+      email: req.user.email,
+    },
   });
 };
 

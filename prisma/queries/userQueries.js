@@ -30,4 +30,28 @@ async function createUser(firstname, lastname, username, email, password) {
   });
 }
 
-module.exports = { findUserByEmail, findUserById, createUser };
+async function getProfile(username) {
+  return prisma.user.findUnique({
+    where: { username },
+    select: {
+      id: true,
+      username: true,
+      firstname: true,
+      lastname: true,
+      email: true,
+      bio: true,
+      color: true,
+      accent: true,
+      createdAt: true,
+      _count: {
+        select: {
+          posts: true,
+          followers: { where: { status: "ACCEPTED" } },
+          following: { where: { status: "ACCEPTED" } },
+        },
+      },
+    },
+  });
+}
+
+module.exports = { findUserByEmail, findUserById, createUser, getProfile };

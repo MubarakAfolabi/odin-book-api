@@ -2,10 +2,11 @@ require("dotenv").config();
 const express = require("express");
 const session = require("express-session");
 const passport = require("./configs/passport.js");
-const authRouter = require("./routers/authRouter.js");
 const { PrismaSessionStore } = require("@quixo3/prisma-session-store");
 const prisma = require("./prisma/prisma.js");
 const cors = require("cors");
+const authRouter = require("./routers/authRouter.js");
+const userRouter = require("./routers/userRouter.js");
 const app = express();
 
 app.use(
@@ -40,6 +41,7 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 app.use("/api", authRouter);
+app.use("/api", userRouter);
 
 const PORT = process.env.PORT || 3000;
 

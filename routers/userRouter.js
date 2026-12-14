@@ -8,5 +8,6 @@ userRouter.get(
   isAuthenticated,
   userController.userProfile,
 );
+userRouter.patch("/profile", isAuthenticated, userController.userProfilePatch);
 
 module.exports = userRouter;

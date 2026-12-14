@@ -54,4 +54,28 @@ async function getProfile(username) {
   });
 }
 
-module.exports = { findUserByEmail, findUserById, createUser, getProfile };
+async function updateUser(id, { firstname, lastname, bio, accent }) {
+  return prisma.user.update({
+    where: { id },
+    data: { firstname, lastname, bio, accent },
+    select: {
+      id: true,
+      firstname: true,
+      lastname: true,
+      username: true,
+      email: true,
+      bio: true,
+      color: true,
+      accent: true,
+      createdAt: true,
+    },
+  });
+}
+
+module.exports = {
+  findUserByEmail,
+  findUserById,
+  createUser,
+  getProfile,
+  updateUser,
+};

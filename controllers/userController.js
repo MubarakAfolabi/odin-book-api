@@ -1,4 +1,6 @@
-const { getProfile } = require("../prisma/queries/userQueries.js");
+const { matchedData, validationResult } = require("express-validator");
+const { getProfile, updateUser } = require("../prisma/queries/userQueries.js");
+const { profileRules } = require("../validators/userValidators.js");
 
 const userProfile = async (req, res) => {
   try {
@@ -16,4 +18,31 @@ const userProfile = async (req, res) => {
   }
 };
 
-module.exports = { userProfile };
+const userProfilePatch = [
+  profileRules,
+  async (req, res) => {
+    const id = req.user.id;
+    const { accent } = req.body;
+
+    try {
+      const errors = validationResult(req);
+
+      if (!errors.isEmpty()) {
+        const firstError = errors.array();
+        return res
+          .status(400)
+          .json({ success: false, message: firstError[0].msg });
+      }
+
+      const { firstname, lastname, bio } = matchedData(req);
+      await updateUser(id, { firstname, lastname, bio, accent });
+      return res
+        .status(200)
+        .json({ success: true, message: "User profile updated successfully" });
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+  },
+];
+
+module.exports = { userProfile, userProfilePatch };

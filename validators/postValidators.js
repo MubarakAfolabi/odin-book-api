@@ -7,8 +7,8 @@ const createPostRules = [
     .withMessage("Post must be 280 characters or fewer")
     .bail()
     .custom((value, { req }) => {
-      // The create modal allows an image-only post, so text can be empty
-      if (!value && !req.body.image) {
+      // Text can be empty if there's an image: a link or an uploaded file
+      if (!value && !req.body.image && !req.file) {
         throw new Error("Write something or add an image");
       }
       return true;

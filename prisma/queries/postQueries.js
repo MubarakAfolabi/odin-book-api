@@ -1,5 +1,40 @@
 const prisma = require("../prisma");
 
+async function createPost(userId, { content, image }) {
+  return prisma.post.create({
+    data: {
+      content,
+      image: image || null,
+      authorId: userId,
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          username: true,
+          color: true,
+        },
+      },
+      comments: {
+        take: 1,
+        orderBy: { createdAt: "desc" },
+        include: {
+          author: {
+            select: {
+              id: true,
+              username: true,
+              color: true,
+            },
+          },
+        },
+      },
+      _count: { select: { comments: true } },
+      reactions: { select: { type: true, userId: true } },
+      bookmarks: { where: { userId }, select: { userId: true } },
+    },
+  });
+}
+
 const getPostsByUser = (username, viewerId, { cursor, limit }) =>
   prisma.post.findMany({
     where: { author: { username } },
@@ -28,9 +63,9 @@ const getLikedPosts = (viewerId, { cursor, limit }) =>
   });
 
 module.exports = {
-  getFeed,
+  // getFeed,
   createPost,
-  setReaction,
+  // setReaction,
   getPostsByUser,
   getSavedPosts,
   getLikedPosts,

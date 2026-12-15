@@ -1,0 +1,58 @@
+const { body, param, query } = require("express-validator");
+
+const createPostRules = [
+  body("content")
+    .trim()
+    .isLength({ max: 280 })
+    .withMessage("Post must be 280 characters or fewer")
+    .bail()
+    .custom((value, { req }) => {
+      // The create modal allows an image-only post, so text can be empty
+      if (!value && !req.body.image) {
+        throw new Error("Write something or add an image");
+      }
+      return true;
+    }),
+
+  body("image")
+    .optional({ values: "falsy" })
+    .isURL({ protocols: ["http", "https"], require_protocol: true })
+    .withMessage("Image must be a valid http or https link"),
+];
+
+const commentRules = [
+  body("content")
+    .trim()
+    .isLength({ min: 1, max: 280 })
+    .withMessage("Comment must be 1-280 characters"),
+];
+
+const reactionRules = [
+  body("type")
+    .optional({ values: "null" }) // null (or missing) removes the reaction
+    .isIn(["love", "fire", "laugh"])
+    .withMessage("Unknown reaction"),
+];
+
+const postIdRule = [
+  param("id")
+    .isAlphanumeric()
+    .isLength({ min: 10, max: 40 })
+    .withMessage("Invalid post id"),
+];
+
+const cursorRule = [
+  query("cursor")
+    .optional()
+    .isAlphanumeric()
+    .isLength({ max: 40 })
+    .withMessage("Invalid cursor"),
+];
+
+module.exports = {
+  createPostRules,
+  commentRules,
+  reactionRules,
+  postIdRule,
+  cursorRule,
+};

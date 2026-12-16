@@ -35,6 +35,18 @@ async function createPost(userId, { content, image }) {
   });
 }
 
+async function setReaction(userId, postId, type) {
+  if (!type) {
+    return prisma.reaction.deleteMany({ where: { userId, postId } });
+  }
+
+  return prisma.reaction.upsert({
+    where: { userId_postId: { userId, postId } },
+    update: { type },
+    create: { userId, postId, type },
+  });
+}
+
 async function getPostsByUser(username, viewerId, cursor) {
   const limit = 10;
 
@@ -93,7 +105,7 @@ const getLikedPosts = (viewerId, { cursor, limit }) =>
 module.exports = {
   // getFeed,
   createPost,
-  // setReaction,
+  setReaction,
   getPostsByUser,
   getSavedPosts,
   getLikedPosts,

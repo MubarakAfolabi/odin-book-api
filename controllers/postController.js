@@ -3,6 +3,7 @@ const { createPostRules } = require("../validators/postValidators");
 const {
   createPost,
   getPostsByUser,
+  setReaction,
 } = require("../prisma/queries/postQueries.js");
 const { uploadImage } = require("../configs/cloudinary.js");
 
@@ -70,4 +71,17 @@ const userPosts = async (req, res) => {
   }
 };
 
-module.exports = { postContent, userPosts };
+const react = async (req, res) => {
+  const id = req.user.id;
+  const postId = req.params.postId;
+  const type = req.body.type ? req.body.type.toUpperCase() : null;
+
+  try {
+    await setReaction(id, postId, type);
+    return res.json({ success: true, message: "Reaction set successfully" });
+  } catch (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
+module.exports = { postContent, userPosts, react };

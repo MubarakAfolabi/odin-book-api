@@ -12,5 +12,10 @@ postRouter.post(
 );
 
 postRouter.get("/:username/posts", isAuthenticated, postController.userPosts);
+postRouter.put(
+  "/posts/:postId/reaction",
+  isAuthenticated,
+  postController.react,
+);
 
 module.exports = postRouter;

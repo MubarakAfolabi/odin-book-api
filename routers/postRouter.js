@@ -11,4 +11,6 @@ postRouter.post(
   postController.postContent,
 );
 
+postRouter.get("/:username/posts", isAuthenticated, postController.userPosts);
+
 module.exports = postRouter;

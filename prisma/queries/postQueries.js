@@ -35,14 +35,42 @@ async function createPost(userId, { content, image }) {
   });
 }
 
-const getPostsByUser = (username, viewerId, { cursor, limit }) =>
-  prisma.post.findMany({
+async function getPostsByUser(username, viewerId, cursor) {
+  const limit = 10;
+
+  const rows = await prisma.post.findMany({
     where: { author: { username } },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: limit + 1, // one extra tells us if there is another page
+    take: limit + 1, // one extra, to know if there is another page
     ...(cursor && { cursor: { id: cursor }, skip: 1 }),
-    include: postInclude(viewerId),
+    include: {
+      author: {
+        select: {
+          id: true,
+          firstname: true,
+          lastname: true,
+          username: true,
+          color: true,
+        },
+      },
+      comments: {
+        take: 1,
+        orderBy: { createdAt: "desc" },
+        include: {
+          author: { select: { id: true, username: true, color: true } },
+        },
+      },
+      _count: { select: { comments: true } },
+      reactions: { select: { type: true, userId: true } },
+      bookmarks: { where: { userId: viewerId }, select: { userId: true } },
+    },
   });
+
+  const hasMore = rows.length > limit;
+  const posts = hasMore ? rows.slice(0, limit) : rows;
+
+  return { posts, nextCursor: hasMore ? posts.at(-1).id : null };
+}
 
 const getSavedPosts = (viewerId, { cursor, limit }) =>
   prisma.post.findMany({

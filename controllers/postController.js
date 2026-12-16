@@ -1,11 +1,14 @@
 const { validationResult, matchedData } = require("express-validator");
 const { createPostRules } = require("../validators/postValidators");
-const { createPost } = require("../prisma/queries/postQueries.js");
+const {
+  createPost,
+  getPostsByUser,
+} = require("../prisma/queries/postQueries.js");
 const { uploadImage } = require("../configs/cloudinary.js");
 
 const postContent = [
   createPostRules,
-  async (req, res, next) => {
+  async (req, res) => {
     try {
       const errors = validationResult(req);
 
@@ -25,8 +28,46 @@ const postContent = [
         .status(201)
         .json({ success: true, message: "Post created successfully" });
     } catch (err) {
-      next(err);
+      return res.status(400).json({ success: false, message: err.message });
     }
   },
 ];
-module.exports = { postContent };
+
+function toDto(post, viewerId) {
+  const counts = { LOVE: 0, FIRE: 0, LAUGH: 0 };
+  post.reactions.forEach((r) => counts[r.type]++);
+  const mine = post.reactions.find((r) => r.userId === viewerId);
+
+  return {
+    id: post.id,
+    author: post.author,
+    content: post.content,
+    image: post.image,
+    createdAt: post.createdAt,
+    reactions: { love: counts.LOVE, fire: counts.FIRE, laugh: counts.LAUGH },
+    myReaction: mine ? mine.type.toLowerCase() : null,
+    saved: post.bookmarks.length > 0,
+    comments: post.comments,
+    commentCount: post._count.comments,
+  };
+}
+
+const userPosts = async (req, res) => {
+  try {
+    const { posts, nextCursor } = await getPostsByUser(
+      req.params.username,
+      req.user.id,
+      req.query.cursor,
+    );
+
+    return res.status(200).json({
+      success: true,
+      posts: posts.map((post) => toDto(post, req.user.id)),
+      nextCursor,
+    });
+  } catch (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
+module.exports = { postContent, userPosts };

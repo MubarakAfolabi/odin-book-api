@@ -1,10 +1,14 @@
 const { validationResult, matchedData } = require("express-validator");
-const { createPostRules } = require("../validators/postValidators");
+const {
+  createPostRules,
+  commentRules,
+} = require("../validators/postValidators");
 const {
   createPost,
   getPostsByUser,
   setReaction,
   toggleBookmark,
+  addComment,
 } = require("../prisma/queries/postQueries.js");
 const { uploadImage } = require("../configs/cloudinary.js");
 
@@ -96,4 +100,28 @@ const bookmark = async (req, res) => {
   }
 };
 
-module.exports = { postContent, userPosts, react, bookmark };
+const comment = [
+  commentRules,
+  async (req, res) => {
+    const id = req.user.id;
+    const postId = req.params.postId;
+
+    try {
+      const errors = validationResult(req);
+
+      if (!errors.isEmpty()) {
+        return res
+          .status(400)
+          .json({ success: false, message: errors.array()[0].msg });
+      }
+
+      const { content } = matchedData(req);
+      const comment = await addComment(id, postId, content);
+      return res.status(200).json({ success: true, comment });
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+  },
+];
+
+module.exports = { postContent, userPosts, react, bookmark, comment };

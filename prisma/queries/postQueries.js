@@ -11,6 +11,8 @@ async function createPost(userId, { content, image }) {
       author: {
         select: {
           id: true,
+          firstname: true,
+          lastname: true,
           username: true,
           color: true,
         },
@@ -22,6 +24,8 @@ async function createPost(userId, { content, image }) {
           author: {
             select: {
               id: true,
+              firstname: true,
+              lastname: true,
               username: true,
               color: true,
             },
@@ -58,6 +62,26 @@ async function toggleBookmark(userId, postId) {
   return true;
 }
 
+async function addComment(userId, postId, content) {
+  return prisma.comment.create({
+    data: { content, postId, authorId: userId },
+    select: {
+      id: true,
+      content: true,
+      createdAt: true,
+      author: {
+        select: {
+          id: true,
+          firstname: true,
+          lastname: true,
+          username: true,
+          color: true,
+        },
+      },
+    },
+  });
+}
+
 async function getPostsByUser(username, viewerId, cursor) {
   const limit = 10;
 
@@ -77,10 +101,17 @@ async function getPostsByUser(username, viewerId, cursor) {
         },
       },
       comments: {
-        take: 1,
-        orderBy: { createdAt: "desc" },
+        orderBy: { createdAt: "asc" },
         include: {
-          author: { select: { id: true, username: true, color: true } },
+          author: {
+            select: {
+              id: true,
+              firstname: true,
+              lastname: true,
+              username: true,
+              color: true,
+            },
+          },
         },
       },
       _count: { select: { comments: true } },
@@ -118,6 +149,7 @@ module.exports = {
   createPost,
   setReaction,
   toggleBookmark,
+  addComment,
   getPostsByUser,
   getSavedPosts,
   getLikedPosts,

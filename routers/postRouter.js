@@ -22,5 +22,10 @@ postRouter.post(
   isAuthenticated,
   postController.bookmark,
 );
+postRouter.post(
+  "/posts/:postId/comments",
+  isAuthenticated,
+  postController.comment,
+);
 
 module.exports = postRouter;

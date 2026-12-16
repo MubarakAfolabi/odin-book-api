@@ -17,5 +17,10 @@ postRouter.put(
   isAuthenticated,
   postController.react,
 );
+postRouter.post(
+  "/posts/:postId/bookmark",
+  isAuthenticated,
+  postController.bookmark,
+);
 
 module.exports = postRouter;

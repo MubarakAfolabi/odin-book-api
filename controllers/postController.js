@@ -4,6 +4,7 @@ const {
   createPost,
   getPostsByUser,
   setReaction,
+  toggleBookmark,
 } = require("../prisma/queries/postQueries.js");
 const { uploadImage } = require("../configs/cloudinary.js");
 
@@ -84,4 +85,15 @@ const react = async (req, res) => {
   }
 };
 
-module.exports = { postContent, userPosts, react };
+const bookmark = async (req, res) => {
+  const id = req.user.id;
+  const postId = req.params.postId;
+  try {
+    const saved = await toggleBookmark(id, postId);
+    return res.status(200).json({ success: true, saved });
+  } catch (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
+module.exports = { postContent, userPosts, react, bookmark };

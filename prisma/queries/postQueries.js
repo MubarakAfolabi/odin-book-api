@@ -47,6 +47,17 @@ async function setReaction(userId, postId, type) {
   });
 }
 
+async function toggleBookmark(userId, postId) {
+  const { count } = await prisma.bookmark.deleteMany({
+    where: { userId, postId },
+  });
+
+  if (count > 0) return false;
+
+  await prisma.bookmark.create({ data: { userId, postId } });
+  return true;
+}
+
 async function getPostsByUser(username, viewerId, cursor) {
   const limit = 10;
 
@@ -106,6 +117,7 @@ module.exports = {
   // getFeed,
   createPost,
   setReaction,
+  toggleBookmark,
   getPostsByUser,
   getSavedPosts,
   getLikedPosts,

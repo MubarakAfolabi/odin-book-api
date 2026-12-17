@@ -9,6 +9,8 @@ const {
   setReaction,
   toggleBookmark,
   addComment,
+  getSavedPosts,
+  getLikedPosts,
 } = require("../prisma/queries/postQueries.js");
 const { uploadImage } = require("../configs/cloudinary.js");
 
@@ -76,6 +78,40 @@ const userPosts = async (req, res) => {
   }
 };
 
+const userSavedPosts = async (req, res) => {
+  try {
+    const { posts, nextCursor } = await getSavedPosts(
+      req.user.id,
+      req.query.cursor,
+    );
+
+    return res.status(200).json({
+      success: true,
+      posts: posts.map((post) => toDto(post, req.user.id)),
+      nextCursor,
+    });
+  } catch (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
+const userLikedPosts = async (req, res) => {
+  try {
+    const { posts, nextCursor } = await getLikedPosts(
+      req.user.id,
+      req.query.cursor,
+    );
+
+    return res.status(200).json({
+      success: true,
+      posts: posts.map((post) => toDto(post, req.user.id)),
+      nextCursor,
+    });
+  } catch (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
 const react = async (req, res) => {
   const id = req.user.id;
   const postId = req.params.postId;
@@ -124,4 +160,12 @@ const comment = [
   },
 ];
 
-module.exports = { postContent, userPosts, react, bookmark, comment };
+module.exports = {
+  postContent,
+  userPosts,
+  react,
+  bookmark,
+  comment,
+  userSavedPosts,
+  userLikedPosts,
+};

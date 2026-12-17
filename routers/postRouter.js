@@ -27,5 +27,7 @@ postRouter.post(
   isAuthenticated,
   postController.comment,
 );
+postRouter.get("/posts/saved", isAuthenticated, postController.userSavedPosts);
+postRouter.get("/posts/liked", isAuthenticated, postController.userLikedPosts);
 
 module.exports = postRouter;

@@ -11,6 +11,7 @@ const {
   addComment,
   getSavedPosts,
   getLikedPosts,
+  getFeed,
 } = require("../prisma/queries/postQueries.js");
 const { uploadImage } = require("../configs/cloudinary.js");
 
@@ -160,6 +161,19 @@ const comment = [
   },
 ];
 
+const feed = async (req, res) => {
+  try {
+    const { posts, nextCursor } = await getFeed(req.user.id, req.query.cursor);
+    return res.status(200).json({
+      success: true,
+      posts: posts.map((post) => toDto(post, req.user.id)),
+      nextCursor,
+    });
+  } catch (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
 module.exports = {
   postContent,
   userPosts,
@@ -168,4 +182,5 @@ module.exports = {
   comment,
   userSavedPosts,
   userLikedPosts,
+  feed,
 };

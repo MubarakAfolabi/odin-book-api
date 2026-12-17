@@ -216,8 +216,59 @@ async function getLikedPosts(viewerId, cursor) {
   return { posts, nextCursor: hasMore ? posts.at(-1).id : null };
 }
 
+async function getFeed(userId, cursor) {
+  const limit = 10;
+
+  // everyone whose follow request was accepted
+  const follows = await prisma.follow.findMany({
+    where: { followerId: userId, status: "ACCEPTED" },
+    select: { followingId: true },
+  });
+  const authorIds = [userId, ...follows.map((f) => f.followingId)];
+
+  const rows = await prisma.post.findMany({
+    where: { authorId: { in: authorIds } },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: limit + 1, // one extra, to know if there is another page
+    ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+    include: {
+      author: {
+        select: {
+          id: true,
+          firstname: true,
+          lastname: true,
+          username: true,
+          color: true,
+        },
+      },
+      comments: {
+        take: 1,
+        orderBy: { createdAt: "desc" },
+        include: {
+          author: {
+            select: {
+              id: true,
+              firstname: true,
+              lastname: true,
+              username: true,
+              color: true,
+            },
+          },
+        },
+      },
+      _count: { select: { comments: true } },
+      reactions: { select: { type: true, userId: true } },
+      bookmarks: { where: { userId }, select: { userId: true } },
+    },
+  });
+
+  const hasMore = rows.length > limit;
+  const posts = hasMore ? rows.slice(0, limit) : rows;
+
+  return { posts, nextCursor: hasMore ? posts.at(-1).id : null };
+}
+
 module.exports = {
-  // getFeed,
   createPost,
   setReaction,
   toggleBookmark,
@@ -225,4 +276,5 @@ module.exports = {
   getPostsByUser,
   getSavedPosts,
   getLikedPosts,
+  getFeed,
 };

@@ -14,6 +14,7 @@ const {
   getFeed,
 } = require("../prisma/queries/postQueries.js");
 const { uploadImage } = require("../configs/cloudinary.js");
+const { getComments } = require("../prisma/queries/peopleQueries.js");
 
 const postContent = [
   createPostRules,
@@ -174,6 +175,15 @@ const feed = async (req, res) => {
   }
 };
 
+const listComments = async (req, res) => {
+  try {
+    const comments = await getComments(req.params.id);
+    return res.status(200).json({ success: true, comments });
+  } catch (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
 module.exports = {
   postContent,
   userPosts,
@@ -183,4 +193,5 @@ module.exports = {
   userSavedPosts,
   userLikedPosts,
   feed,
+  listComments,
 };

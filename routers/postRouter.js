@@ -27,6 +27,11 @@ postRouter.post(
   isAuthenticated,
   postController.comment,
 );
+postRouter.get(
+  "/posts/:id/comments",
+  isAuthenticated,
+  postController.listComments,
+);
 postRouter.get("/posts/saved", isAuthenticated, postController.userSavedPosts);
 postRouter.get("/posts/liked", isAuthenticated, postController.userLikedPosts);
 postRouter.get("/posts/feed", isAuthenticated, postController.feed);

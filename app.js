@@ -8,6 +8,7 @@ const cors = require("cors");
 const authRouter = require("./routers/authRouter.js");
 const userRouter = require("./routers/userRouter.js");
 const postRouter = require("./routers/postRouter.js");
+const peopleRouter = require("./routers/peopleRouter.js");
 const app = express();
 
 app.use(
@@ -44,6 +45,7 @@ app.use(passport.session());
 app.use("/api", authRouter);
 app.use("/api", userRouter);
 app.use("/api", postRouter);
+app.use("/api", peopleRouter);
 
 const PORT = process.env.PORT || 3000;
 

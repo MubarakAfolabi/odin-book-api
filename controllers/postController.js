@@ -15,6 +15,11 @@ const {
 } = require("../prisma/queries/postQueries.js");
 const { uploadImage } = require("../configs/cloudinary.js");
 const { getComments } = require("../prisma/queries/peopleQueries.js");
+const {
+  notifyReaction,
+  clearReactionNotification,
+  notifyComment,
+} = require("../prisma/queries/notificationQueries.js");
 
 const postContent = [
   createPostRules,
@@ -121,6 +126,13 @@ const react = async (req, res) => {
 
   try {
     await setReaction(id, postId, type);
+
+    if (type) {
+      await notifyReaction(id, postId, type);
+    } else {
+      await clearReactionNotification(id, postId);
+    }
+
     return res.json({ success: true, message: "Reaction set successfully" });
   } catch (err) {
     return res.status(400).json({ success: false, message: err.message });
@@ -155,6 +167,7 @@ const comment = [
 
       const { content } = matchedData(req);
       const comment = await addComment(id, postId, content);
+      await notifyComment(id, postId, content);
       return res.status(200).json({ success: true, comment });
     } catch (err) {
       return res.status(400).json({ success: false, message: err.message });

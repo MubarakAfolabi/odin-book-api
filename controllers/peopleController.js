@@ -8,6 +8,9 @@ const {
   declineRequest,
 } = require("../prisma/queries/peopleQueries.js");
 const { filterRule, userIdRule } = require("../validators/peopleValidators.js");
+const {
+  notifyFollowAccepted,
+} = require("../prisma/queries/notificationQueries.js");
 
 const peopleList = [
   filterRule,
@@ -153,6 +156,7 @@ const accept = [
           .status(404)
           .json({ success: false, message: "Request not found" });
       }
+      await notifyFollowAccepted(req.user.id, id);
       return res.status(204).end();
     } catch (err) {
       return res.status(400).json({ success: false, message: err.message });

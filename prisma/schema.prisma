@@ -27,8 +27,7 @@ enum FollowStatus {
 enum NotificationType {
   REACTION
   COMMENT
-  FOLLOW
-  ACCEPTED
+  FOLLOW_ACCEPTED
 }
 
 model User {

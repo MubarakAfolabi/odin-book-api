@@ -10,6 +10,7 @@ const userRouter = require("./routers/userRouter.js");
 const postRouter = require("./routers/postRouter.js");
 const peopleRouter = require("./routers/peopleRouter.js");
 const notificationRouter = require("./routers/notificationRouter.js");
+const chatRouter = require("./routers/chatRouter.js");
 const app = express();
 
 app.use(
@@ -48,6 +49,7 @@ app.use("/api", userRouter);
 app.use("/api", postRouter);
 app.use("/api", peopleRouter);
 app.use("/api", notificationRouter);
+app.use("/api", chatRouter);
 
 const PORT = process.env.PORT || 3000;
 

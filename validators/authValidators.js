@@ -12,7 +12,10 @@ const registerRules = [
   body("username")
     .trim()
     .isLength({ min: 3, max: 20 })
-    .withMessage("Username must be 3-10 characters"),
+    .withMessage("Username must be 3-20 characters")
+    .bail()
+    .matches(/^[a-z0-9_]+$/i)
+    .withMessage("Username can only use letters, numbers and _"),
   body("email")
     .trim()
     .toLowerCase()

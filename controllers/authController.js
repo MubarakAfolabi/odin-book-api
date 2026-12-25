@@ -37,7 +37,14 @@ const registerUser = [
         .status(200)
         .json({ success: true, message: "User created successfully" });
     } catch (err) {
-      return res.status(400).json({ success: false, message: err.message });
+      if (err.code === "P2002") {
+        return res
+          .status(400)
+          .json({ success: false, message: "Username or email is already taken" });
+      }
+      return res
+        .status(400)
+        .json({ success: false, message: "Could not create your account" });
     }
   },
 ];
@@ -80,6 +87,7 @@ const getMe = (req, res) => {
       lastname: req.user.lastname,
       username: req.user.username,
       email: req.user.email,
+      color: req.user.color,
     },
   });
 };

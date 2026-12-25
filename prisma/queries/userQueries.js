@@ -13,6 +13,7 @@ async function findUserById(id) {
       lastname: true,
       username: true,
       email: true,
+      color: true,
     },
   });
 }

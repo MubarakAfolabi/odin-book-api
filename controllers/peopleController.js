@@ -74,7 +74,7 @@ const follow = [
 
       if (id === req.user.id) {
         return res
-          .status(204)
+          .status(400)
           .json({ success: false, message: "You can't follow yourself" });
       }
 

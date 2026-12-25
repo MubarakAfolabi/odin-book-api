@@ -6,12 +6,12 @@ const { upload } = require("../middleware/upload.js");
 
 postRouter.post(
   "/post",
-  upload.single("image"),
   isAuthenticated,
+  upload.single("image"),
   postController.postContent,
 );
 
-postRouter.get("/:username/posts", isAuthenticated, postController.userPosts);
+postRouter.get("/profile/:username/posts", isAuthenticated, postController.userPosts);
 postRouter.put(
   "/posts/:postId/reaction",
   isAuthenticated,

@@ -12,6 +12,9 @@ const userProfile = async (req, res) => {
         .json({ success: false, message: "User not found" });
     }
 
+    // only show the email address to its owner
+    if (profile.id !== req.user.id) delete profile.email;
+
     return res.status(200).json({ success: true, profile });
   } catch (err) {
     return res.status(400).json({ success: false, message: err.message });

@@ -1,4 +1,3 @@
-// validators/people.js
 const { param, query } = require("express-validator");
 
 const userIdRule = [

@@ -207,4 +207,5 @@ module.exports = {
   userLikedPosts,
   feed,
   listComments,
+  toDto,
 };

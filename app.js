@@ -16,7 +16,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    origin: process.env.CLIENT_URL,
     credentials: true,
   }),
 );
@@ -35,7 +35,7 @@ app.use(
     }),
     cookie: {
       httpOnly: true,
-      secure: false, // set to true in production (HTTPS only)
+      secure: process.env.SECURE, // set to true in production (HTTPS only)
       sameSite: "lax",
       maxAge: 1000 * 60 * 60 * 24, // 1 day
     },

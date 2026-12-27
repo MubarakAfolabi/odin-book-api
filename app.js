@@ -23,6 +23,8 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.set("trust proxy", 1);
+
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
@@ -35,8 +37,8 @@ app.use(
     }),
     cookie: {
       httpOnly: true,
-      secure: process.env.SECURE, // set to true in production (HTTPS only)
-      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production", // set to true in production (HTTPS only)
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 1000 * 60 * 60 * 24, // 1 day
     },
   }),

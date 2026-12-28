@@ -216,20 +216,24 @@ async function getLikedPosts(viewerId, cursor) {
   return { posts, nextCursor: hasMore ? posts.at(-1).id : null };
 }
 
-async function getFeed(userId, cursor) {
+async function getFeed(userId, cursor, scope = "all") {
   const limit = 10;
 
-  // everyone whose follow request was accepted
-  const follows = await prisma.follow.findMany({
-    where: { followerId: userId, status: "ACCEPTED" },
-    select: { followingId: true },
-  });
-  const authorIds = [userId, ...follows.map((f) => f.followingId)];
+  let where = {};
+  if (scope === "following") {
+    const follows = await prisma.follow.findMany({
+      where: { followerId: userId, status: "ACCEPTED" },
+      select: { followingId: true },
+    });
+    where = {
+      authorId: { in: [userId, ...follows.map((f) => f.followingId)] },
+    };
+  }
 
   const rows = await prisma.post.findMany({
-    where: { authorId: { in: authorIds } },
+    where,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: limit + 1, // one extra, to know if there is another page
+    take: limit + 1,
     ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     include: {
       author: {

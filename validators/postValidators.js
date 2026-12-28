@@ -49,10 +49,23 @@ const cursorRule = [
     .withMessage("Invalid cursor"),
 ];
 
+const feedRules = [
+  query("cursor")
+    .optional()
+    .isAlphanumeric()
+    .isLength({ max: 40 })
+    .withMessage("Invalid cursor"),
+  query("scope")
+    .optional()
+    .isIn(["all", "following"])
+    .withMessage("Unknown feed"),
+];
+
 module.exports = {
   createPostRules,
   commentRules,
   reactionRules,
   postIdRule,
   cursorRule,
+  feedRules,
 };

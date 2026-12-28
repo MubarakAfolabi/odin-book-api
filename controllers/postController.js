@@ -2,6 +2,7 @@ const { validationResult, matchedData } = require("express-validator");
 const {
   createPostRules,
   commentRules,
+  feedRules,
 } = require("../validators/postValidators");
 const {
   createPost,
@@ -175,18 +176,31 @@ const comment = [
   },
 ];
 
-const feed = async (req, res) => {
-  try {
-    const { posts, nextCursor } = await getFeed(req.user.id, req.query.cursor);
-    return res.status(200).json({
-      success: true,
-      posts: posts.map((post) => toDto(post, req.user.id)),
-      nextCursor,
-    });
-  } catch (err) {
-    return res.status(400).json({ success: false, message: err.message });
-  }
-};
+const feed = [
+  feedRules,
+  async (req, res) => {
+    try {
+      const errors = validationResult(req);
+
+      if (!errors.isEmpty()) {
+        return res
+          .status(400)
+          .json({ success: false, message: errors.array()[0].msg });
+      }
+
+      const { cursor, scope } = matchedData(req);
+      const { posts, nextCursor } = await getFeed(req.user.id, cursor, scope);
+
+      return res.status(200).json({
+        success: true,
+        posts: posts.map((post) => toDto(post, req.user.id)),
+        nextCursor,
+      });
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+  },
+];
 
 const listComments = async (req, res) => {
   try {

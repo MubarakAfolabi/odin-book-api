@@ -1,5 +1,15 @@
 const prisma = require("../prisma");
 
+// The one place that decides which author fields every post and comment returns
+const authorSelect = {
+  id: true,
+  firstname: true,
+  lastname: true,
+  username: true,
+  color: true,
+  avatar: true,
+};
+
 async function createPost(userId, { content, image }) {
   return prisma.post.create({
     data: {
@@ -8,29 +18,11 @@ async function createPost(userId, { content, image }) {
       authorId: userId,
     },
     include: {
-      author: {
-        select: {
-          id: true,
-          firstname: true,
-          lastname: true,
-          username: true,
-          color: true,
-        },
-      },
+      author: { select: authorSelect },
       comments: {
         take: 1,
         orderBy: { createdAt: "desc" },
-        include: {
-          author: {
-            select: {
-              id: true,
-              firstname: true,
-              lastname: true,
-              username: true,
-              color: true,
-            },
-          },
-        },
+        include: { author: { select: authorSelect } },
       },
       _count: { select: { comments: true } },
       reactions: { select: { type: true, userId: true } },
@@ -69,15 +61,7 @@ async function addComment(userId, postId, content) {
       id: true,
       content: true,
       createdAt: true,
-      author: {
-        select: {
-          id: true,
-          firstname: true,
-          lastname: true,
-          username: true,
-          color: true,
-        },
-      },
+      author: { select: authorSelect },
     },
   });
 }
@@ -91,28 +75,10 @@ async function getPostsByUser(username, viewerId, cursor) {
     take: limit + 1, // one extra, to know if there is another page
     ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     include: {
-      author: {
-        select: {
-          id: true,
-          firstname: true,
-          lastname: true,
-          username: true,
-          color: true,
-        },
-      },
+      author: { select: authorSelect },
       comments: {
         orderBy: { createdAt: "asc" },
-        include: {
-          author: {
-            select: {
-              id: true,
-              firstname: true,
-              lastname: true,
-              username: true,
-              color: true,
-            },
-          },
-        },
+        include: { author: { select: authorSelect } },
       },
       _count: { select: { comments: true } },
       reactions: { select: { type: true, userId: true } },
@@ -135,29 +101,11 @@ async function getSavedPosts(viewerId, cursor) {
     take: limit + 1, // one extra, to know if there is another page
     ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     include: {
-      author: {
-        select: {
-          id: true,
-          firstname: true,
-          lastname: true,
-          username: true,
-          color: true,
-        },
-      },
+      author: { select: authorSelect },
       comments: {
         take: 1,
         orderBy: { createdAt: "desc" },
-        include: {
-          author: {
-            select: {
-              id: true,
-              firstname: true,
-              lastname: true,
-              username: true,
-              color: true,
-            },
-          },
-        },
+        include: { author: { select: authorSelect } },
       },
       _count: { select: { comments: true } },
       reactions: { select: { type: true, userId: true } },
@@ -180,29 +128,11 @@ async function getLikedPosts(viewerId, cursor) {
     take: limit + 1, // one extra, to know if there is another page
     ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     include: {
-      author: {
-        select: {
-          id: true,
-          firstname: true,
-          lastname: true,
-          username: true,
-          color: true,
-        },
-      },
+      author: { select: authorSelect },
       comments: {
         take: 1,
         orderBy: { createdAt: "desc" },
-        include: {
-          author: {
-            select: {
-              id: true,
-              firstname: true,
-              lastname: true,
-              username: true,
-              color: true,
-            },
-          },
-        },
+        include: { author: { select: authorSelect } },
       },
       _count: { select: { comments: true } },
       reactions: { select: { type: true, userId: true } },
@@ -236,29 +166,11 @@ async function getFeed(userId, cursor, scope = "all") {
     take: limit + 1,
     ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     include: {
-      author: {
-        select: {
-          id: true,
-          firstname: true,
-          lastname: true,
-          username: true,
-          color: true,
-        },
-      },
+      author: { select: authorSelect },
       comments: {
         take: 1,
         orderBy: { createdAt: "desc" },
-        include: {
-          author: {
-            select: {
-              id: true,
-              firstname: true,
-              lastname: true,
-              username: true,
-              color: true,
-            },
-          },
-        },
+        include: { author: { select: authorSelect } },
       },
       _count: { select: { comments: true } },
       reactions: { select: { type: true, userId: true } },

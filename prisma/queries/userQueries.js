@@ -9,11 +9,15 @@ async function findUserById(id) {
     where: { id },
     select: {
       id: true,
+      username: true,
       firstname: true,
       lastname: true,
-      username: true,
       email: true,
+      bio: true,
       color: true,
+      accent: true,
+      avatar: true,
+      createdAt: true,
     },
   });
 }
@@ -39,10 +43,10 @@ async function getProfile(username) {
       username: true,
       firstname: true,
       lastname: true,
-      email: true,
       bio: true,
       color: true,
       accent: true,
+      avatar: true,
       createdAt: true,
       _count: {
         select: {
@@ -55,10 +59,10 @@ async function getProfile(username) {
   });
 }
 
-async function updateUser(id, { firstname, lastname, bio, accent }) {
+async function updateUser(id, { firstname, lastname, bio, accent, avatar }) {
   return prisma.user.update({
     where: { id },
-    data: { firstname, lastname, bio, accent },
+    data: { firstname, lastname, bio, accent, avatar },
     select: {
       id: true,
       firstname: true,

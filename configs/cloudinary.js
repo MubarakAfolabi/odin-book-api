@@ -8,11 +8,11 @@ cloudinary.config({
 });
 
 // Sends an in-memory image to Cloudinary and returns its public URL
-function uploadImage(buffer) {
+function uploadImage(buffer, options = {}) {
   return new Promise((resolve, reject) => {
     cloudinary.uploader
       .upload_stream(
-        { folder: "odinbook/posts", resource_type: "image" },
+        { folder: "odinbook/posts", resource_type: "image", ...options },
         (err, result) => (err ? reject(err) : resolve(result.secure_url)),
       )
       .end(buffer);

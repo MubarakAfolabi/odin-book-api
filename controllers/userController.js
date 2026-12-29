@@ -1,6 +1,7 @@
 const { matchedData, validationResult } = require("express-validator");
 const { getProfile, updateUser } = require("../prisma/queries/userQueries.js");
 const { profileRules } = require("../validators/userValidators.js");
+const { uploadImage } = require("../configs/cloudinary.js");
 
 const userProfile = async (req, res) => {
   try {
@@ -25,7 +26,6 @@ const userProfilePatch = [
   profileRules,
   async (req, res) => {
     const id = req.user.id;
-    const { accent } = req.body;
 
     try {
       const errors = validationResult(req);
@@ -37,8 +37,21 @@ const userProfilePatch = [
           .json({ success: false, message: firstError[0].msg });
       }
 
-      const { firstname, lastname, bio } = matchedData(req);
-      await updateUser(id, { firstname, lastname, bio, accent });
+      const { firstname, lastname, bio, accent } = matchedData(req);
+
+      let avatar;
+      if (req.file) {
+        avatar = await uploadImage(req.file.buffer, {
+          folder: "odinbook/avatars",
+          transformation: [
+            { width: 256, height: 256, crop: "fill", gravity: "face" },
+          ],
+        });
+      } else if (req.body.removeAvatar === "true") {
+        avatar = null;
+      }
+
+      await updateUser(id, { firstname, lastname, bio, accent, avatar });
       return res
         .status(200)
         .json({ success: true, message: "User profile updated successfully" });

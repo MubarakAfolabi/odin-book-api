@@ -38,12 +38,10 @@ const registerUser = [
         .json({ success: true, message: "User created successfully" });
     } catch (err) {
       if (err.code === "P2002") {
-        return res
-          .status(400)
-          .json({
-            success: false,
-            message: "Username or email is already taken",
-          });
+        return res.status(400).json({
+          success: false,
+          message: "Username or email is already taken",
+        });
       }
       return res
         .status(400)
@@ -90,6 +88,7 @@ const getMe = (req, res) => {
       lastname: req.user.lastname,
       username: req.user.username,
       email: req.user.email,
+      avatar: req.user.avatar,
       color: req.user.color,
     },
   });

@@ -1,5 +1,14 @@
 const prisma = require("../prisma.js");
 
+const personSelect = {
+  id: true,
+  firstname: true,
+  lastname: true,
+  username: true,
+  color: true,
+  avatar: true,
+};
+
 async function getPeople(viewerId, filter) {
   const where = { id: { not: viewerId } };
 
@@ -15,11 +24,7 @@ async function getPeople(viewerId, filter) {
     orderBy: { username: "asc" },
     take: 50,
     select: {
-      id: true,
-      firstname: true,
-      lastname: true,
-      username: true,
-      color: true,
+      ...personSelect,
       followers: {
         where: { followerId: viewerId },
         select: { status: true },
@@ -52,11 +57,7 @@ async function getFollowRequests(userId) {
       createdAt: true,
       follower: {
         select: {
-          id: true,
-          firstname: true,
-          lastname: true,
-          username: true,
-          color: true,
+          ...personSelect,
           followers: {
             where: { followerId: userId },
             select: { status: true },
@@ -83,20 +84,12 @@ async function declineRequest(userId, followerId) {
 async function getComments(postId) {
   return prisma.comment.findMany({
     where: { postId },
-    orderBy: { createdAt: "asc" }, // oldest first, so new comments land at the bottom
+    orderBy: { createdAt: "asc" },
     select: {
       id: true,
       content: true,
       createdAt: true,
-      author: {
-        select: {
-          id: true,
-          firstname: true,
-          lastname: true,
-          username: true,
-          color: true,
-        },
-      },
+      author: { select: personSelect },
     },
   });
 }

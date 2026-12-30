@@ -69,6 +69,7 @@ const searchPeople = [
         lastname: u.lastname,
         username: u.username,
         color: u.color,
+        avatar: u.avatar,
         status: state(u.followers[0]),
         followsYou: state(u.following[0]),
       }));

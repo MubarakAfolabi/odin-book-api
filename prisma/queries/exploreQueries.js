@@ -2,6 +2,15 @@ const prisma = require("../prisma.js");
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
+const authorSelect = {
+  id: true,
+  firstname: true,
+  lastname: true,
+  username: true,
+  color: true,
+  avatar: true,
+};
+
 async function explorePosts(viewerId, { q, tag, sort, cursor }) {
   const limit = 10;
   const hashtag = tag ? `#${tag.replace(/^#/, "")}` : undefined;
@@ -10,29 +19,11 @@ async function explorePosts(viewerId, { q, tag, sort, cursor }) {
     : q && { content: { contains: q, mode: "insensitive" } };
   const trending = sort !== "latest" && !q && !tag && !cursor;
   const include = {
-    author: {
-      select: {
-        id: true,
-        firstname: true,
-        lastname: true,
-        username: true,
-        color: true,
-      },
-    },
+    author: { select: authorSelect },
     comments: {
       take: 1,
       orderBy: { createdAt: "desc" },
-      include: {
-        author: {
-          select: {
-            id: true,
-            firstname: true,
-            lastname: true,
-            username: true,
-            color: true,
-          },
-        },
-      },
+      include: { author: { select: authorSelect } },
     },
     _count: { select: { comments: true } },
     reactions: { select: { type: true, userId: true } },
@@ -51,7 +42,7 @@ async function explorePosts(viewerId, { q, tag, sort, cursor }) {
           { id: "desc" },
         ]
       : [{ createdAt: "desc" }, { id: "desc" }],
-    take: trending ? 20 : limit + 1, // one extra, to know if there is another page
+    take: trending ? 20 : limit + 1,
     ...(!trending && cursor && { cursor: { id: cursor }, skip: 1 }),
     include,
   });
@@ -109,11 +100,7 @@ async function findPeople(viewerId, q) {
     orderBy: [{ followers: { _count: "desc" } }, { username: "asc" }],
     take: 20,
     select: {
-      id: true,
-      firstname: true,
-      lastname: true,
-      username: true,
-      color: true,
+      ...authorSelect,
       followers: { where: { followerId: viewerId }, select: { status: true } }, // you -> them
       following: { where: { followingId: viewerId }, select: { status: true } }, // them -> you
     },

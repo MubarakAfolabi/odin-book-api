@@ -91,6 +91,7 @@ function getNotifications(userId) {
           lastname: true,
           username: true,
           color: true,
+          avatar: true,
         },
       },
     },

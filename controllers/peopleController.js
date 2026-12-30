@@ -38,6 +38,7 @@ const peopleList = [
           lastname: u.lastname,
           username: u.username,
           color: u.color,
+          avatar: u.avatar, // add this
           status: !mine
             ? "none"
             : mine.status === "ACCEPTED"
@@ -122,6 +123,7 @@ const requests = async (req, res) => {
           lastname: r.follower.lastname,
           username: r.follower.username,
           color: r.follower.color,
+          avatar: r.follower.avatar,
           createdAt: r.createdAt,
           youFollow: !mine
             ? "none"

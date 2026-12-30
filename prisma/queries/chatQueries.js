@@ -6,7 +6,9 @@ const personSelect = {
   lastname: true,
   username: true,
   color: true,
+  avatar: true,
 };
+
 const messageSelect = {
   id: true,
   content: true,

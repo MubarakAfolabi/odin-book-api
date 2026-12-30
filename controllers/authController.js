@@ -40,7 +40,10 @@ const registerUser = [
       if (err.code === "P2002") {
         return res
           .status(400)
-          .json({ success: false, message: "Username or email is already taken" });
+          .json({
+            success: false,
+            message: "Username or email is already taken",
+          });
       }
       return res
         .status(400)
